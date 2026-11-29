@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# vet + unit, contract and extractor parity tests, and the production build (CGO: the tree-sitter grammars are C).
+# The cross-language suites (engine parity against the TypeScript side) run in hasaki-orbit-core's CI, which builds
+# this module from a checkout next to it.
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      # The process launcher's cgroup tests need a systemd user manager with delegation; lingering starts one.
+      # Without it they are reported as skips (the process-tree and fail-closed cases always run).
+      - name: Start a systemd user manager for delegated cgroup tests
+        run: |
+          sudo loginctl enable-linger "$USER" || true
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          for i in $(seq 20); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 0.5; done
+      - run: go vet ./...
+      - run: go test -race ./internal/supervise/ ./internal/worker/
+      - run: go test -race -run 'Search|Locale|QueryTerms|SortHits|Contract|AllowedRoots|IndexJobs' ./internal/codeintelligence/
+      - run: go test -race ./internal/knowledge/ ./internal/jsstr/
+      - run: go test ./...
+      - run: go build -trimpath -o bin/ ./cmd/platform-go ./cmd/platform-supervise

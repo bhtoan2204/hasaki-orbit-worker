@@ -1,4 +1,4 @@
-module hasaki-orbit/go
+module hasaki-orbit-worker
 
 go 1.26.11
 

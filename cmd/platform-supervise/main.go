@@ -6,7 +6,7 @@ package main
 import (
 	"os"
 
-	"hasaki-orbit/go/internal/supervise"
+	"hasaki-orbit-worker/internal/supervise"
 )
 
 func main() {

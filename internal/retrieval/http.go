@@ -11,7 +11,7 @@ import (
 	"slices"
 	"unicode/utf8"
 
-	"hasaki-orbit/go/internal/platform"
+	"hasaki-orbit-worker/internal/platform"
 )
 
 var sourceKinds = []string{"knowledge", "skill", "task_memory", "lesson", "chat_memory"}

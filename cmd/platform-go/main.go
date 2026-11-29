@@ -16,14 +16,14 @@ import (
 	"syscall"
 	"time"
 
-	"hasaki-orbit/go/internal/analytics"
-	"hasaki-orbit/go/internal/codeintelligence"
-	"hasaki-orbit/go/internal/knowledge"
-	"hasaki-orbit/go/internal/platform"
-	"hasaki-orbit/go/internal/proderrors"
-	"hasaki-orbit/go/internal/retrieval"
-	"hasaki-orbit/go/internal/retrieval/embed"
-	"hasaki-orbit/go/internal/worker"
+	"hasaki-orbit-worker/internal/analytics"
+	"hasaki-orbit-worker/internal/codeintelligence"
+	"hasaki-orbit-worker/internal/knowledge"
+	"hasaki-orbit-worker/internal/platform"
+	"hasaki-orbit-worker/internal/proderrors"
+	"hasaki-orbit-worker/internal/retrieval"
+	"hasaki-orbit-worker/internal/retrieval/embed"
+	"hasaki-orbit-worker/internal/worker"
 )
 
 func main() {

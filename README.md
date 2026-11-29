@@ -1,4 +1,8 @@
-# platform-go
+# hasaki-orbit-worker (platform-go)
+
+The Go module of Hasaki Orbit, split out of hasaki-orbit-core. Paths below that start with `src/`, `test/`, `docs/`
+or `migrations/`, and every `npm` command, belong to hasaki-orbit-core: keep both checkouts side by side
+(`../hasaki-orbit-core`). Core never builds or starts this service; it calls it over HTTP, and its tests build it from `../hasaki-orbit-worker`.
 
 Go backend of the platform. Modules: semantic retrieval over `knowledge_items` with pgvector
 (ADR `docs/architecture/adr/0001-go-backend-semantic-retrieval.md`, contract `contracts/retrieval-v1.schema.json`,
@@ -34,11 +38,14 @@ Requires Go 1.26 with a C compiler (CGO: the tree-sitter grammars), a migrated d
 (`ollama pull bge-m3`, or the `ollama` compose service).
 
 ```sh
-cd go
-DATABASE_URL=postgresql://platform:platform@127.0.0.1:55432/platform \
-RETRIEVAL_INTERNAL_TOKEN=$(openssl rand -hex 32) \
-go run ./cmd/platform-go
+cp .env.example .env    # or, for a local core: (in hasaki-orbit-core) npm run -s worker:env > ../hasaki-orbit-worker/.env
+make run                # builds bin/platform-go and bin/platform-supervise, then runs platform-go with .env
 ```
+
+Nothing in hasaki-orbit-core builds or starts this service: start it yourself (`make run`, the Docker image, or a
+process manager). `make build` also produces `bin/platform-supervise`, the process launcher core runs in front of its
+agent and verification commands. `make help` lists every target (`test`, `test-race`, `test-integration`, `check`,
+`vuln`, `docker`, ...).
 
 ```sh
 curl -s localhost:4646/readyz
@@ -63,10 +70,11 @@ Without pgvector the worker still indexes (embeddings are stored as `real[]`) an
 ## Test
 
 ```sh
-cd go && go test ./...                 # unit + contract tests; integration tests skip without a database
-go/scripts/test-integration.sh         # from the repo root: throwaway PG17 clusters (with and without pgvector),
-                                       # migrated by the TypeScript runner, then go test -p 1 ./...
-go/scripts/test-integration.sh -run '^$' -bench . -benchtime 100x ./internal/retrieval/
+go test ./...                         # unit + contract tests; integration tests skip without a database
+scripts/test-integration.sh            # throwaway PG17 clusters (with and without pgvector), migrated by
+                                       # hasaki-orbit-core (checkout next to this one, or ORBIT_CORE_DIR),
+                                       # then go test -p 1 ./...
+scripts/test-integration.sh -run '^$' -bench . -benchtime 100x ./internal/retrieval/
 ```
 
 The script uses `PG_VECTOR_BIN` / `PG_PLAIN_BIN` (PostgreSQL `bin` directories, defaults point at the local Nix
@@ -76,9 +84,7 @@ and truncate `users` and `knowledge_items`: never point them at a real database.
 
 ## Build
 
-`npm run build:go` writes `go/bin/platform-go` (CGO, `-trimpath`). Set `PLATFORM_GO_BIN` to a prebuilt binary
-(this one or the Docker image's) and `npm start` runs it as is; without it, the supervisor reuses
-`<dataDir>/bin/platform-go` and rebuilds only when a Go source is newer than the binary.
+`make build` writes `bin/platform-go` and `bin/platform-supervise` (CGO, `-trimpath`); `make docker` builds the image.
 
 ## Analytics parity
 
@@ -93,17 +99,17 @@ The Go extractor must match the TypeScript one byte for byte (shared index). Com
 
 ```sh
 node src/cli/codeIndexParity.ts repo ~/src/oms-src/oms-api HEAD /tmp/oms-api.jsonl
-cd go && CODE_INDEX_PARITY_REPO=~/src/oms-src/oms-api CODE_INDEX_PARITY_DUMP=/tmp/oms-api.jsonl \
+CODE_INDEX_PARITY_REPO=~/src/oms-src/oms-api CODE_INDEX_PARITY_DUMP=/tmp/oms-api.jsonl \
   go test -run TestParityRepository ./internal/codeintelligence/
 ```
 
 After an intended extraction change, update both extractors and regenerate `testdata/parity/golden.jsonl`
-(`node src/cli/codeIndexParity.ts files go/internal/codeintelligence/testdata/parity/src <golden>`).
+(`node src/cli/codeIndexParity.ts files ../hasaki-orbit-worker/internal/codeintelligence/testdata/parity/src <golden>`).
 Engine benchmark: `npm run bench:code-index -- <checkout>...` (isolated local database).
 
 ## Knowledge scan parity
 
-`go/internal/knowledge` reproduces the importer's text rules (JavaScript semantics): `testdata/text-golden.json` is what
+`internal/knowledge` reproduces the importer's text rules (JavaScript semantics): `testdata/text-golden.json` is what
 the TypeScript functions compute on edge cases. After an intended change to a rule in `src/knowledge/importer.ts`,
 port it, bump `KNOWLEDGE_SCAN_VERSION` / `ScanVersion` together and regenerate the golden:
 

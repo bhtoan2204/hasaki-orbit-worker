@@ -1,0 +1,8 @@
+# Local settings (database URL, internal token).
+.env
+
+# Build and test artifacts (`make build`, `go test -c`, profiles).
+bin/
+*.test
+*.prof
+*.pprof

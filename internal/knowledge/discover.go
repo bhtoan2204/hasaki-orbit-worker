@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"hasaki-orbit/go/internal/jsstr"
+	"hasaki-orbit-worker/internal/jsstr"
 )
 
 // Repository is one repository TypeScript selected and authorized for the scan.

@@ -17,7 +17,7 @@ import (
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 
-	"hasaki-orbit/go/internal/worker"
+	"hasaki-orbit-worker/internal/worker"
 )
 
 // Gateway calls the TypeScript provider gateway (src/prodErrors/gateway.ts). It never sees provider credentials:

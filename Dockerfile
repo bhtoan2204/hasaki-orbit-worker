@@ -1,5 +1,5 @@
 # platform-go: the Go service of the platform (semantic retrieval, code intelligence, analytics, production error
-# scans). Build context: this directory (`docker build go/`).
+# scans). Build context: this repository (`docker build .`).
 #
 # CGO is required by the tree-sitter grammars (code intelligence indexing). Build and run on the same Debian
 # release so the binary's glibc requirements match the runtime image.

@@ -1,7 +1,7 @@
 package codeintelligence
 
 import (
-	"hasaki-orbit/go/internal/jsstr"
+	"hasaki-orbit-worker/internal/jsstr"
 	"regexp"
 	"strings"
 )

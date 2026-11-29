@@ -9,9 +9,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"hasaki-orbit/go/internal/platform"
-	"hasaki-orbit/go/internal/retrieval/embed"
-	"hasaki-orbit/go/internal/testutil"
+	"hasaki-orbit-worker/internal/platform"
+	"hasaki-orbit-worker/internal/retrieval/embed"
+	"hasaki-orbit-worker/internal/testutil"
 )
 
 const testDims = 256

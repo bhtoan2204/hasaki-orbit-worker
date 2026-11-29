@@ -10,7 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"hasaki-orbit/go/internal/worker"
+	"hasaki-orbit-worker/internal/worker"
 )
 
 // RequiredSchemaVersion is the migration whose columns this module writes (114_prod_errors_hardening: partial, sources).

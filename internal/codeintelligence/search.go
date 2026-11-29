@@ -2,11 +2,11 @@ package codeintelligence
 
 import (
 	"bufio"
-	"hasaki-orbit/go/internal/platform"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hasaki-orbit-worker/internal/platform"
 	"io"
 	"os"
 	"os/exec"

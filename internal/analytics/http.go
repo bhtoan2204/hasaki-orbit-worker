@@ -11,7 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"hasaki-orbit/go/internal/platform"
+	"hasaki-orbit-worker/internal/platform"
 )
 
 // Response is the v1 envelope (go/contracts/analytics-v1.schema.json).

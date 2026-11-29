@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"hasaki-orbit/go/internal/jsstr"
+	"hasaki-orbit-worker/internal/jsstr"
 )
 
 // Text rules of src/knowledge/importer.ts, reproduced with their JavaScript semantics (UTF-16 lengths, JS `\s`,

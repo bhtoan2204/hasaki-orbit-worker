@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	"hasaki-orbit/go/internal/worker"
+	"hasaki-orbit-worker/internal/worker"
 )
 
 type Config struct {

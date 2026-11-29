@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"hasaki-orbit/go/internal/testutil"
+	"hasaki-orbit-worker/internal/testutil"
 )
 
 func TestProviders(t *testing.T) {
