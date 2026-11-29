@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -26,6 +27,11 @@ import (
 )
 
 func main() {
+	// `platform-go healthcheck`: the container health probe. The runtime image has no curl; the binary asks its own
+	// /readyz (database reachable, schema current) and exits 0 or 1.
+	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
+		os.Exit(healthcheck(os.Getenv("PLATFORM_GO_ADDR")))
+	}
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	if err := run(log); err != nil {
 		log.Error("platform-go stopped", "error", err)
@@ -165,6 +171,33 @@ func run(log *slog.Logger) error {
 		err = nil
 	}
 	return err
+}
+
+func healthcheck(addr string) int {
+	if addr == "" {
+		addr = "127.0.0.1:4646"
+	}
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "PLATFORM_GO_ADDR is not host:port")
+		return 1
+	}
+	// A wildcard bind is probed on loopback.
+	if ip := net.ParseIP(host); host == "" || (ip != nil && ip.IsUnspecified()) {
+		host = "127.0.0.1"
+	}
+	client := &http.Client{Timeout: 3 * time.Second}
+	res, err := client.Get("http://" + net.JoinHostPort(host, port) + "/readyz")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		fmt.Fprintln(os.Stderr, "readyz:", res.Status)
+		return 1
+	}
+	return 0
 }
 
 func hostname() string {

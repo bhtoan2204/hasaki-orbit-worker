@@ -113,8 +113,11 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 	switch c.ProdErrorsEngine {
 	case "typescript":
 	case "go":
-		if u, err := url.Parse(c.InternalURL); err != nil || u.Scheme != "http" || !isLoopback(u.Hostname()) {
-			errs = append(errs, errors.New("PROD_ERRORS_ENGINE=go needs PLATFORM_INTERNAL_URL, a loopback http URL of the platform server"))
+		// Next to the platform server the gateway is loopback. As its own container (PLATFORM_GO_ALLOW_NONLOOPBACK=true)
+		// it reaches the server by service name on the private network; the bearer token still guards every call.
+		if u, err := url.Parse(c.InternalURL); err != nil || u.Scheme != "http" || u.Hostname() == "" ||
+			(!isLoopback(u.Hostname()) && !c.allowNonLoopback) {
+			errs = append(errs, errors.New("PROD_ERRORS_ENGINE=go needs PLATFORM_INTERNAL_URL, a loopback http URL of the platform server (any host with PLATFORM_GO_ALLOW_NONLOOPBACK=true)"))
 		}
 	default:
 		errs = append(errs, errors.New("PROD_ERRORS_ENGINE must be typescript or go"))

@@ -43,6 +43,7 @@ func TestLoadConfigRejects(t *testing.T) {
 		{"bad worker flag", map[string]string{"WORKER_ENABLED": "maybe"}, "WORKER_ENABLED"},
 		{"non-loopback bind", map[string]string{"PLATFORM_GO_ADDR": "0.0.0.0:4646"}, "loopback"},
 		{"all-interfaces bind", map[string]string{"PLATFORM_GO_ADDR": ":4646"}, "loopback"},
+		{"remote gateway without opt-in", map[string]string{"PROD_ERRORS_ENGINE": "go", "PLATFORM_INTERNAL_URL": "http://app:4545"}, "PLATFORM_INTERNAL_URL"},
 		{"unknown provider", map[string]string{"EMBEDDING_PROVIDER": "cohere"}, "EMBEDDING_PROVIDER"},
 		{"remote ollama unauthorized", map[string]string{"EMBEDDING_URL": "http://gpu.lan:11434"}, "EMBEDDING_REMOTE_AUTHORIZED"},
 		{"openai unauthorized", map[string]string{"EMBEDDING_PROVIDER": "openai", "EMBEDDING_API_KEY": "k"}, "EMBEDDING_REMOTE_AUTHORIZED"},
@@ -69,6 +70,8 @@ func TestLoadConfigAccepts(t *testing.T) {
 		{"localhost ollama", map[string]string{"EMBEDDING_URL": "http://localhost:11434"}},
 		{"ipv6 loopback bind", map[string]string{"PLATFORM_GO_ADDR": "[::1]:4646"}},
 		{"container bind", map[string]string{"PLATFORM_GO_ADDR": "0.0.0.0:4646", "PLATFORM_GO_ALLOW_NONLOOPBACK": "true"}},
+		{"loopback gateway", map[string]string{"PROD_ERRORS_ENGINE": "go", "PLATFORM_INTERNAL_URL": "http://127.0.0.1:4545"}},
+		{"container gateway", map[string]string{"PROD_ERRORS_ENGINE": "go", "PLATFORM_INTERNAL_URL": "http://app:4545", "PLATFORM_GO_ADDR": "0.0.0.0:4646", "PLATFORM_GO_ALLOW_NONLOOPBACK": "true"}},
 		{"authorized remote ollama", map[string]string{"EMBEDDING_URL": "http://gpu.lan:11434", "EMBEDDING_REMOTE_AUTHORIZED": "true"}},
 		{"authorized openai", map[string]string{"EMBEDDING_PROVIDER": "openai", "EMBEDDING_REMOTE_AUTHORIZED": "true", "EMBEDDING_API_KEY": "k"}},
 	}
