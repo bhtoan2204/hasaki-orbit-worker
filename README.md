@@ -67,6 +67,31 @@ curl -s -H "Authorization: Bearer $RETRIEVAL_INTERNAL_TOKEN" localhost:4646/inte
 Without pgvector the worker still indexes (embeddings are stored as `real[]`) and search answers
 `503 {"code":"vector_unavailable"}`.
 
+## Sandbox daemon (`platform-sandboxd`)
+
+For a containerised installation: hasaki-orbit-core is the control plane (database, auth secret, scheduler) and
+executes nothing; `platform-sandboxd` runs in its own container, without those secrets, and executes what core asks
+over a Unix socket on a volume the two share (`internal/sandboxd`). No network listener, no token: access is the
+socket file's permission.
+
+```sh
+bin/platform-sandboxd --socket /run/orbit/sandboxd.sock --root /data    # or PLATFORM_SANDBOX_SOCKET / PLATFORM_SANDBOX_ROOTS
+```
+
+- `exec`: one connection per command, with stdin, stdout and stderr streamed both ways. The command's environment is
+  exactly what the request carries. With launcher flags it runs under `internal/supervise` (rlimits, admission,
+  process-tree cleanup, report). Closing the connection stops the command and everything it started.
+- Ephemeral files: a request may carry files (a git credential, a provider login). They are created 0600 in a private
+  directory of that request (`@@SANDBOX_FILES@@` in argv and environment values) and removed before the result is sent.
+- `capabilities`: whether bubblewrap can create a nested sandbox in this container. When the container runtime blocks
+  unprivileged user namespaces it cannot, and commands run without one: the container (no capabilities, no route to
+  the database) is then the boundary. `--privileged` is never required.
+- `inside`: live processes whose working directory is below given paths (core's recovery cannot see this container's
+  `/proc`).
+- Commands start only below `--root` (symlinks resolved).
+
+Core uses it when `PLATFORM_SANDBOX_SOCKET` is set there; unset, core starts processes itself as before.
+
 ## Test
 
 ```sh

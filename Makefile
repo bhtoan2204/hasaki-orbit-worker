@@ -5,7 +5,7 @@ export CGO_ENABLED := 1
 GO ?= go
 BIN := bin
 IMAGE ?= hasaki-orbit-platform-go
-RACE_UNIT := ./internal/supervise/ ./internal/worker/ ./internal/knowledge/ ./internal/jsstr/
+RACE_UNIT := ./internal/supervise/ ./internal/sandboxd/ ./internal/worker/ ./internal/knowledge/ ./internal/jsstr/
 
 .DEFAULT_GOAL := help
 .PHONY: help build run test test-race test-integration vet fmt fmt-check vuln check docker clean
@@ -13,8 +13,8 @@ RACE_UNIT := ./internal/supervise/ ./internal/worker/ ./internal/knowledge/ ./in
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-18s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-build: ## Build bin/platform-go and bin/platform-supervise
-	$(GO) build -trimpath -o $(BIN)/ ./cmd/platform-go ./cmd/platform-supervise
+build: ## Build bin/platform-go, bin/platform-supervise and bin/platform-sandboxd
+	$(GO) build -trimpath -o $(BIN)/ ./cmd/platform-go ./cmd/platform-supervise ./cmd/platform-sandboxd
 
 run: build ## Run platform-go with the settings in .env (see .env.example)
 	@[ -f .env ] || { echo ".env is missing: copy .env.example, or run 'npm run -s worker:env > ../hasaki-orbit-worker/.env' in hasaki-orbit-core" >&2; exit 2; }

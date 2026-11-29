@@ -34,8 +34,8 @@ jobs:
           echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
           for i in $(seq 20); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 0.5; done
       - run: go vet ./...
-      - run: go test -race ./internal/supervise/ ./internal/worker/
+      - run: go test -race ./internal/supervise/ ./internal/sandboxd/ ./internal/worker/
       - run: go test -race -run 'Search|Locale|QueryTerms|SortHits|Contract|AllowedRoots|IndexJobs' ./internal/codeintelligence/
       - run: go test -race ./internal/knowledge/ ./internal/jsstr/
       - run: go test ./...
-      - run: go build -trimpath -o bin/ ./cmd/platform-go ./cmd/platform-supervise
+      - run: go build -trimpath -o bin/ ./cmd/platform-go ./cmd/platform-supervise ./cmd/platform-sandboxd
